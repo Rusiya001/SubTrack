@@ -7,9 +7,10 @@ type SettingsDialogProps = {
   onClose: () => void
   isDemo?: boolean
   email?: string
+  cloudBacked?: boolean
 }
 
-export function SettingsDialog({ name, onSave, onClose, isDemo = false, email }: SettingsDialogProps) {
+export function SettingsDialog({ name, onSave, onClose, isDemo = false, email, cloudBacked = false }: SettingsDialogProps) {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const data = new FormData(event.currentTarget)
@@ -28,7 +29,8 @@ export function SettingsDialog({ name, onSave, onClose, isDemo = false, email }:
         <p className="settings-note">
           {isDemo
             ? 'Demo profile changes last until you leave demo mode.'
-            : 'This first version saves your subscriptions in your browser on this device.'}
+            : cloudBacked ? 'Subscriptions are saved to your account. This display-name preference stays on this device.'
+              : 'This first version saves your subscriptions in your browser on this device.'}
         </p>
         <div className="form-actions">
           <button className="primary-button">Save preferences</button>

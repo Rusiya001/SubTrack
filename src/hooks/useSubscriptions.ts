@@ -1,48 +1,31 @@
-import { useEffect, useReducer, useState } from 'react'
-import type { Subscription } from '../types/subscription'
-import { loadSubscriptions, subscriptionKeyForUser, subscriptionStorageKey } from '../lib/storage'
-import { dateKey, today } from '../utils/date'
-import { createDemoSubscriptions } from '../data/demoSubscriptions'
-import { subscriptionWorkspaceReducer } from '../lib/subscriptionWorkspace'
+import { useEffect, useState, useSyncExternalStore } from 'react'
+import type { SubscriptionRepository } from '../types/subscriptionRepository'
+import { createSubscriptionsStore } from '../lib/subscriptionsStore'
+import { localSubscriptionImport } from '../lib/localSubscriptionImport'
 
-export function useSubscriptions(userId?: string, demoOnly = false) {
-  const [workspace, dispatch] = useReducer(subscriptionWorkspaceReducer, undefined, () => ({
-    personal: demoOnly ? [] : loadSubscriptions(userId),
-    demo: demoOnly ? createDemoSubscriptions() : null,
+export function useSubscriptions(userId?: string, demoOnly = false, repository?: SubscriptionRepository) {
+  // The workspace is keyed by account in App, so switching users always creates a fresh store.
+  const [store] = useState(() => createSubscriptionsStore(repository, {
+    demoOnly,
+    migration: userId ? localSubscriptionImport(userId) : undefined,
   }))
-  const [storageWarning, setStorageWarning] = useState(false)
-  const key = userId ? subscriptionKeyForUser(userId) : subscriptionStorageKey
+  const state = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot)
 
   useEffect(() => {
-    if (demoOnly) return
-    try {
-      localStorage.setItem(key, JSON.stringify(workspace.personal))
-      setStorageWarning(false)
-    } catch {
-      setStorageWarning(true)
+    const controller = new AbortController()
+    void store.load(controller.signal)
+    const refresh = () => { if (!store.getSnapshot().isDemo) void store.load(controller.signal) }
+    const onVisibility = () => { if (document.visibilityState === 'visible') refresh() }
+    window.addEventListener('focus', refresh)
+    window.addEventListener('online', refresh)
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => {
+      controller.abort()
+      window.removeEventListener('focus', refresh)
+      window.removeEventListener('online', refresh)
+      document.removeEventListener('visibilitychange', onVisibility)
     }
-  }, [workspace.personal, key, demoOnly])
+  }, [store])
 
-  function saveSubscription(subscription: Subscription) {
-    dispatch({ type: 'save', subscription })
-  }
-
-  function deleteSubscription(id: string) {
-    dispatch({ type: 'delete', id })
-  }
-
-  function markSubscriptionUsed(subscription: Subscription) {
-    dispatch({ type: 'mark-used', id: subscription.id, date: dateKey(today()) })
-  }
-
-  return {
-    subscriptions: workspace.demo ?? workspace.personal,
-    isDemo: workspace.demo !== null,
-    startDemo: () => dispatch({ type: 'start-demo', subscriptions: createDemoSubscriptions() }),
-    exitDemo: () => dispatch({ type: 'exit-demo' }),
-    storageWarning,
-    saveSubscription,
-    deleteSubscription,
-    markSubscriptionUsed,
-  }
+  return { ...state, ...store }
 }

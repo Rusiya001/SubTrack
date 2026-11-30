@@ -5,6 +5,7 @@ type SubscriptionsPageProps = {
   subscriptions: Subscription[]
   storageWarning: boolean
   isDemo?: boolean
+  cloudBacked?: boolean
   onExploreDemo?: () => void
   onAdd: () => void
   onSelect: (subscription: Subscription) => void

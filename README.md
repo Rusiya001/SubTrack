@@ -25,7 +25,9 @@ npm run preview
 - Monthly and yearly billing, a payment calendar, and equal splits for shared subscriptions.
 - A usage reminder after 30 days without a check-in. The Gym example starts at 47 days.
 - Responsive layouts, keyboard-accessible dialogs, and reduced-motion support.
-- Browser storage for subscriptions and your display name. Missing or invalid saved data starts empty; blocked storage shows a session-only notice.
+- Account-backed subscription storage in Supabase, with loading states, retries, and server-confirmed changes.
+- An optional import for this account’s earlier browser-only payments. Original browser records are retained as a backup.
+- Display-name preferences stay on this device; subscription payments are available wherever you sign in.
 
 Choose **Explore demo** on the account screen, in the header, or in an empty workspace to try the examples.
 **Exit demo** returns to the account screen for guests or your personal workspace when signed in.
@@ -33,12 +35,14 @@ Reloading restores your account session and exits demo mode.
 The upgrade from the first prototype removes untouched sample records while preserving
 user-created or customized subscriptions. The original browser-storage entry is kept as a backup.
 
-Accounts use Supabase Auth. Subscription records still stay in this browser, separated by account;
-cloud subscription storage is the next phase. A new account starts empty and does not silently
+Accounts use Supabase Auth. Signed-in subscriptions are loaded from and saved to `public.subscriptions`
+through Supabase’s Data API. Each request uses the signed-in user’s token and the public project key;
+database Row Level Security enforces ownership. A new account starts empty and does not silently
 inherit another account’s or the old anonymous prototype’s payments. Old unowned storage is preserved.
 Shared plans show calculated equal shares, without collecting or settling payments. The dashboard
 tracks full bill amounts. Update the next payment date after paying a bill. Bank connections,
-automatic cancellation, and cross-device subscription synchronization are not implemented yet.
+and automatic cancellation are not implemented. Changes from other devices appear on reload,
+when returning to the app, or when choosing **Refresh payments**; live push updates are not implemented.
 
 Fonts load from Google Fonts when available, with system-font fallbacks. Brand marks and illustrations are drawn locally.
 
@@ -91,14 +95,51 @@ React integration is in `useAuth`; forms and account layouts remain separate com
 ### Live verification after connecting Supabase
 
 1. Create an account and confirm its email. Sign in and verify the workspace starts at Rs. 0.
-2. Add a subscription, reload, and verify that the session and this device’s payment persist.
+2. Add a subscription and verify it appears in Supabase’s Table Editor. Reload the app and verify it persists.
 3. Sign out and sign in with a second account. Verify that the first account’s records are absent.
 4. Request a reset email, follow its link, save a new password, then sign out and sign in with it.
 5. Try an expired link and confirm it offers a new reset request.
 6. Open two tabs and sign out in one; the other should return to account entry.
 7. Explore the guest demo, change its examples, and exit; it must not change personal payments.
+8. Sign into the same account in another browser or on another device. Verify it loads the same subscriptions.
+9. Edit, pause, mark usage, and delete a payment; check that the database and app both reflect the change.
 
 Live account creation and email delivery need your own project configuration. Automated tests use a mocked Auth service.
+
+## Create the subscriptions table
+
+1. In your Supabase project, open **SQL Editor** and choose **New query**.
+2. Open `supabase/migrations/202612010001_create_subscriptions.sql` from this project.
+3. Copy the entire file into the SQL Editor and click **Run** once.
+4. A successful run creates `public.subscriptions`. Open **Table Editor** to find it.
+   The table starts empty; the migration does not insert example payments.
+5. Row Level Security is enabled with four policies. Signed-in users may read, add, edit,
+   and delete only their own rows; anonymous clients have no table access.
+
+The migration creates the table and its rules together in a transaction. It does not remove
+existing tables or records. It is prepared for manual execution. Once the table and its policies
+exist, the signed-in app uses them automatically. Do not rerun the migration if the table is already present.
+
+The table matches the subscription form, uses exact decimal amounts in LKR, and references
+the signed-in account through `user_id`. The `members` field currently records an equal-split
+headcount; actual shared access between accounts will need a separate membership model.
+
+See [Supabase Row Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security)
+for how the policies enforce ownership.
+
+### Import earlier payments
+
+After the first successful cloud load, the app checks for older payments stored under the current
+account on this device. Choose **Import payments** to copy them to Supabase or **Later** to defer.
+Unowned prototype records and other accounts’ records are never imported automatically.
+Existing cloud records keep their current values. The importer assigns stable UUIDs before
+uploading older non-UUID records, so interrupted imports can be retried without duplicating data.
+Only after all IDs are confirmed in the account does it mark the import complete. The original
+local records remain untouched as a backup; they are no longer the source for the dashboard.
+
+Cloud read failures show a retry state instead of an empty account or demo data. Failed writes
+keep the editor and entered values open, preserve confirmed records, and never display a success
+message. Demo actions stay in memory and do not call the database.
 
 ## Code structure
 
@@ -113,7 +154,7 @@ src/
     ui/              Shared icons, modal, and toast
   pages/             Account entry, workspace shell, and individual workspace screens
   hooks/             Auth sessions, subscription persistence, and profile state
-  lib/               Auth API client, configuration, validation, and subscription logic
+  lib/               Auth and subscription APIs, async workspace store, import, and validation
   data/              Optional demo subscriptions, categories, and page descriptions
   types/             Shared TypeScript models
   utils/             Date and currency helpers
@@ -137,5 +178,7 @@ npm run build
 ```
 
 Tests cover account requests, recovery and expired links, session restoration and rotation,
-sign-out races, account separation, empty startup, migration, and demo isolation. Auth requests
-are mocked; tests do not create accounts or send emails.
+sign-out races, account separation, database serialization and CRUD, pagination, delayed or failed
+writes, stale loads, interrupted imports, empty startup, and demo isolation. API responses are
+mocked; tests do not create accounts, send emails, or change the live database. Verify the actual
+RLS policies with two registered accounts using the live checklist above.

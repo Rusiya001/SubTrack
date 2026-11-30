@@ -139,7 +139,7 @@ export function createAuthClient(config: AuthConfig | null, options: ClientOptio
     return `${current.origin}${current.pathname}${recovery ? '?auth=reset' : ''}`
   }
 
-  async function refreshSession() {
+  async function refreshSession(force = false) {
     if (refreshing) return refreshing
     const currentRevision = revision
     const refresh = async () => {
@@ -148,7 +148,7 @@ export function createAuthClient(config: AuthConfig | null, options: ClientOptio
       const session = stored ?? snapshot.session
       if (!session) return
       // Another tab may have rotated the refresh token while this tab waited for the lock.
-      if (session.expiresAt * 1000 > Date.now() + 60_000) {
+      if (!force && session.expiresAt * 1000 > Date.now() + 60_000) {
         if (revision === currentRevision && snapshot.session?.accessToken !== session.accessToken) setSession(session)
         return
       }

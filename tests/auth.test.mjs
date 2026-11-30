@@ -183,6 +183,15 @@ test('concurrent renewal uses one request and rotates stored tokens', async () =
   assert.equal(JSON.parse(f.values.get(f.client.storageKey)).accessToken, 'rotated-access')
 })
 
+test('a rejected access token can force renewal before its stored expiry', async () => {
+  const f = fixture(request => response(request.url.searchParams.get('grant_type') === 'password'
+    ? tokens() : tokens({ access_token: 'renewed-early', refresh_token: 'renewed-refresh' })))
+  await f.client.signIn(user.email, 'fixture-password')
+  await f.client.refreshSession(true)
+  assert.equal(f.requests.at(-1).url.searchParams.get('grant_type'), 'refresh_token')
+  assert.equal(f.client.getSnapshot().session.accessToken, 'renewed-early')
+})
+
 test('sign-out clears this device immediately and a late refresh cannot sign the user back in', async () => {
   let release
   const f = fixture(request => {

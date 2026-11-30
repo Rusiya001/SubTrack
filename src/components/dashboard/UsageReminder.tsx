@@ -7,9 +7,10 @@ type UsageReminderProps = {
   unused?: Subscription
   name: string
   onMarkUsed: (subscription: Subscription) => void
+  busy?: boolean
 }
 
-export function UsageReminder({ unused, name, onMarkUsed }: UsageReminderProps) {
+export function UsageReminder({ unused, name, onMarkUsed, busy }: UsageReminderProps) {
   return (
     <section className={`usage-nudge ${!unused ? 'all-good' : ''}`}>
       <span className="nudge-icon"><Icon name={unused ? 'sparkles' : 'check'} size={21} /></span>
@@ -25,7 +26,7 @@ export function UsageReminder({ unused, name, onMarkUsed }: UsageReminderProps) 
         </p>
       </div>
       {unused && (
-        <button className="nudge-button" onClick={() => onMarkUsed(unused)}>
+        <button className="nudge-button" onClick={() => onMarkUsed(unused)} disabled={busy}>
           <Icon name="check" size={16} />I’m still using it
         </button>
       )}

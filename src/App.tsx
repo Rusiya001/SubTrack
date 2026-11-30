@@ -1,7 +1,9 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import type { AuthMode } from './types/auth'
 import { useAuth } from './hooks/useAuth'
 import { authModeFromUrl, setAuthModeInUrl } from './lib/authRoutes'
+import { readAuthConfig } from './lib/authConfig'
+import { createSubscriptionsApi } from './lib/subscriptionsApi'
 import { AuthPage } from './pages/AuthPage'
 import { WorkspacePage } from './pages/WorkspacePage'
 import './styles/app.css'
@@ -16,6 +18,10 @@ function App() {
   const [accountNotice, setAccountNotice] = useState('')
   const session = auth.session && auth.session.expiresAt * 1000 > Date.now() ? auth.session : null
   const activeMode = auth.recovery ? 'reset-password' : mode
+  const userId = session?.user.id
+  const repository = useMemo(() => userId
+    ? createSubscriptionsApi(readAuthConfig(import.meta.env), auth.client, userId)
+    : undefined, [auth.client, userId])
 
   function changeMode(next: AuthMode) {
     auth.client.clearRecovery()
@@ -45,6 +51,7 @@ function App() {
       <WorkspacePage
         key={session.user.id}
         userId={session.user.id}
+        repository={repository}
         initialName={session.user.name}
         email={session.user.email}
         onSignOut={() => { void signOut() }}

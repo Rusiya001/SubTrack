@@ -13,9 +13,10 @@ type HeaderProps = {
   onExploreDemo: () => void
   email?: string
   onSignOut?: () => void
+  remindersDisabled?: boolean
 }
 
-export function Header({ view, name, hasReminders, onReminders, onSettings, isDemo, onExploreDemo, email, onSignOut }: HeaderProps) {
+export function Header({ view, name, hasReminders, onReminders, onSettings, isDemo, onExploreDemo, email, onSignOut, remindersDisabled }: HeaderProps) {
   return (
     <header className="topbar">
       <div className="breadcrumb">
@@ -32,7 +33,7 @@ export function Header({ view, name, hasReminders, onReminders, onSettings, isDe
           {today().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
         </span>
         <span className="topbar-divider" />
-        <button className="icon-button notification-button" aria-label="View reminders" onClick={onReminders}>
+        <button className="icon-button notification-button" aria-label="View reminders" onClick={onReminders} disabled={remindersDisabled}>
           <Icon name="bell" />
           {hasReminders && <span className="notification-dot" />}
         </button>

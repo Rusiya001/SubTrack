@@ -15,6 +15,7 @@ type SubscriptionListProps = {
   onAdd: () => void
   onSelect: (subscription: Subscription) => void
   isDemo?: boolean
+  cloudBacked?: boolean
   onExploreDemo?: () => void
   children?: ReactNode
 }
@@ -26,6 +27,7 @@ export function SubscriptionList({
   onAdd,
   onSelect,
   isDemo = false,
+  cloudBacked = false,
   onExploreDemo,
   children,
 }: SubscriptionListProps) {
@@ -95,7 +97,7 @@ export function SubscriptionList({
             {showShares ? 'Equal splits include you' : 'A little awareness goes a long way'}
           </span>
           <span className="local-label">
-            <Icon name="check" size={13} />{isDemo ? 'Demo changes are temporary' : storageWarning ? 'Session only' : 'Saved on this device'}
+            <Icon name="check" size={13} />{isDemo ? 'Demo changes are temporary' : cloudBacked ? 'Saved to your account' : storageWarning ? 'Session only' : 'Saved on this device'}
           </span>
         </div>
       </section>

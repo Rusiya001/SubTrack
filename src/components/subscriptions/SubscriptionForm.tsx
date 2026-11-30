@@ -7,16 +7,21 @@ import { Modal } from '../ui/Modal'
 
 type SubscriptionFormProps = {
   subscription?: Subscription
-  onSave: (subscription: Subscription) => void
-  onDelete: (id: string) => void
+  onSave: (subscription: Subscription) => void | Promise<void>
+  onDelete: (id: string) => void | Promise<void>
   onClose: () => void
+  pending?: boolean
 }
 
-export function SubscriptionForm({ subscription, onSave, onDelete, onClose }: SubscriptionFormProps) {
+export function SubscriptionForm({ subscription, onSave, onDelete, onClose, pending = false }: SubscriptionFormProps) {
   const [deleting, setDeleting] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [subscriptionId] = useState(() => subscription?.id ?? crypto.randomUUID())
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (busy || pending) return
     const data = new FormData(event.currentTarget)
     const name = String(data.get('name')).trim()
     const amount = Number(data.get('amount'))
@@ -27,40 +32,61 @@ export function SubscriptionForm({ subscription, onSave, onDelete, onClose }: Su
       !name || !Number.isFinite(amount) || amount <= 0 || amount > 1_000_000_000
       || !Number.isInteger(members) || members < 1 || members > 20
       || !Number.isFinite(parseDate(nextDate).getTime())
-    ) return
+    ) {
+      setError('Please check the name, amount, dates, and number of people before saving.')
+      return
+    }
 
-    onSave({
-      id: subscription?.id ?? crypto.randomUUID(),
-      name,
-      plan: String(data.get('plan')).trim() || 'Personal plan',
-      category: data.get('category') as Category,
-      amount,
-      cycle: data.get('cycle') as Subscription['cycle'],
-      nextDate,
-      lastUsed: subscription?.lastUsed ?? dateKey(today()),
-      members,
-      paused: data.get('paused') === 'on',
-      brand: subscription?.brand ?? (
-        name.toLowerCase().includes('netflix') ? 'netflix'
-          : name.toLowerCase().includes('spotify') ? 'spotify' : 'custom'
-      ),
-    })
+    setError('')
+    setBusy(true)
+    try {
+      await onSave({
+        id: subscriptionId,
+        name,
+        plan: String(data.get('plan')).trim() || 'Personal plan',
+        category: data.get('category') as Category,
+        amount,
+        cycle: data.get('cycle') as Subscription['cycle'],
+        nextDate,
+        lastUsed: subscription?.lastUsed ?? dateKey(today()),
+        members,
+        paused: data.get('paused') === 'on',
+        brand: subscription?.brand ?? (
+          name.toLowerCase().includes('netflix') ? 'netflix'
+            : name.toLowerCase().includes('spotify') ? 'spotify' : 'custom'
+        ),
+      })
+    } catch (error) {
+      setError(error instanceof Error ? error.message : 'Your subscription couldn’t be saved. Please try again.')
+    } finally {
+      setBusy(false)
+    }
   }
 
-  function handleDelete() {
-    if (!subscription) return
-    if (deleting) onDelete(subscription.id)
-    else setDeleting(true)
+  async function handleDelete() {
+    if (!subscription || busy || pending) return
+    if (!deleting) { setDeleting(true); return }
+    setError('')
+    setBusy(true)
+    try {
+      await onDelete(subscription.id)
+    } catch (error) {
+      setError(error instanceof Error ? error.message : 'Your subscription couldn’t be deleted. Please try again.')
+    } finally {
+      setBusy(false)
+    }
   }
 
   return (
-    <Modal title={subscription ? 'Subscription details' : 'A little more organized.'} onClose={onClose}>
+    <Modal title={subscription ? 'Subscription details' : 'A little more organized.'} onClose={onClose} preventClose={busy}>
       <p className="modal-description">
         {subscription
           ? 'Keep the details up to date. Your future self will thank you.'
           : 'Add a recurring payment. We’ll keep it in view.'}
       </p>
-      <form onSubmit={handleSubmit} className="subscription-form">
+      <form onSubmit={handleSubmit} className="subscription-form" aria-busy={busy}>
+        {error && <p className="form-error" role="alert">{error}</p>}
+        <fieldset className="subscription-fields" disabled={busy || pending}>
         <label>
           Subscription name
           <input name="name" placeholder="e.g. Netflix" defaultValue={subscription?.name} maxLength={60} required autoFocus />
@@ -111,9 +137,10 @@ export function SubscriptionForm({ subscription, onSave, onDelete, onClose }: Su
           )}
           <button className="secondary-button" type="button" onClick={onClose}>Cancel</button>
           <button className="primary-button" type="submit">
-            {subscription ? 'Save changes' : 'Add subscription'}
+            {busy ? 'Saving…' : subscription ? 'Save changes' : 'Add subscription'}
           </button>
         </div>
+        </fieldset>
       </form>
     </Modal>
   )

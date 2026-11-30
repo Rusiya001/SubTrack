@@ -12,9 +12,10 @@ type RemindersDialogProps = {
   onMarkUsed: (subscription: Subscription) => void
   onSelect: (subscription: Subscription) => void
   onClose: () => void
+  busy?: boolean
 }
 
-export function RemindersDialog({ unused, overdue, upcoming, onMarkUsed, onSelect, onClose }: RemindersDialogProps) {
+export function RemindersDialog({ unused, overdue, upcoming, onMarkUsed, onSelect, onClose, busy }: RemindersDialogProps) {
   return (
     <Modal title="A little heads-up." onClose={onClose}>
       <div className="reminders">
@@ -24,7 +25,7 @@ export function RemindersDialog({ unused, overdue, upcoming, onMarkUsed, onSelec
             <div>
               <strong>{unused.name} could use a check-in</strong>
               <p>Not marked as used for {-daysBetween(unused.lastUsed)} days.</p>
-              <button className="text-button" onClick={() => onMarkUsed(unused)}>
+              <button className="text-button" onClick={() => onMarkUsed(unused)} disabled={busy}>
                 Mark as used today <Icon name="check" size={15} />
               </button>
             </div>

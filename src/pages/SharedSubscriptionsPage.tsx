@@ -8,6 +8,7 @@ type SharedSubscriptionsPageProps = {
   savings: number
   storageWarning: boolean
   isDemo?: boolean
+  cloudBacked?: boolean
   onExploreDemo?: () => void
   onAdd: () => void
   onSelect: (subscription: Subscription) => void

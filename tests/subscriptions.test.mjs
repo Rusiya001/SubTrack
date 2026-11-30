@@ -15,7 +15,7 @@ const server = await createServer({
 const { loadSubscriptions, subscriptionStorageKey, legacySubscriptionStorageKey } =
   await server.ssrLoadModule('/src/lib/storage.ts')
 const { createDemoSubscriptions } = await server.ssrLoadModule('/src/data/demoSubscriptions.ts')
-const { subscriptionWorkspaceReducer: reduce } = await server.ssrLoadModule('/src/lib/subscriptionWorkspace.ts')
+const { createSubscriptionsStore } = await server.ssrLoadModule('/src/lib/subscriptionsStore.ts')
 const { getSubscriptionSummary } = await server.ssrLoadModule('/src/lib/subscriptions.ts')
 const { WorkspacePage } = await server.ssrLoadModule('/src/pages/WorkspacePage.tsx')
 let storage
@@ -81,51 +81,14 @@ test('migration preserves user-created and customized legacy subscriptions', () 
 })
 
 test('demo starts only on request with the example subscriptions', () => {
-  const initial = { personal: [], demo: null }
-  const demo = reduce(initial, { type: 'start-demo', subscriptions: createDemoSubscriptions() })
-  assert.equal(demo.demo.length, 7)
-  assert.equal(getSubscriptionSummary(demo.demo).total, 18420)
-  assert.deepEqual(initial, { personal: [], demo: null })
-})
-
-test('adding, editing, deleting, and marking usage in demo leave personal records unchanged', () => {
-  const personal = [personalSubscription()]
-  const snapshot = JSON.stringify(personal)
-  let state = reduce({ personal, demo: null }, { type: 'start-demo', subscriptions: createDemoSubscriptions() })
-  state = reduce(state, { type: 'save', subscription: { ...state.demo[0], amount: 999 } })
-  state = reduce(state, { type: 'save', subscription: { ...personal[0], id: 'demo-added' } })
-  state = reduce(state, { type: 'delete', id: 'spotify' })
-  state = reduce(state, { type: 'mark-used', id: 'gym', date: '2026-12-01' })
-  assert.equal(state.demo.find(item => item.id === 'netflix').amount, 999)
-  assert.ok(state.demo.some(item => item.id === 'demo-added'))
-  assert.ok(!state.demo.some(item => item.id === 'spotify'))
-  assert.equal(state.demo.find(item => item.id === 'gym').lastUsed, '2026-12-01')
-  assert.strictEqual(state.personal, personal)
-  assert.equal(JSON.stringify(personal), snapshot)
-
-  state = reduce(state, { type: 'exit-demo' })
-  assert.equal(state.demo, null)
-  assert.deepEqual(state.personal, personal)
-})
-
-test('an emptied demo remains demo until exit, and entering again resets the examples', () => {
-  let state = { personal: [personalSubscription()], demo: [] }
-  state = reduce(state, { type: 'save', subscription: { ...personalSubscription(), id: 'temporary' } })
-  assert.equal(state.demo.length, 1)
-  assert.equal(state.personal.length, 1)
-  state = reduce(state, { type: 'start-demo', subscriptions: createDemoSubscriptions() })
-  assert.equal(state.demo.length, 7)
-  assert.ok(!state.demo.some(item => item.id === 'temporary'))
-})
-
-test('real workspace actions update personal records and survive storage reload', () => {
-  const personal = personalSubscription()
-  let state = reduce({ personal: [], demo: null }, { type: 'save', subscription: personal })
-  state = reduce(state, { type: 'mark-used', id: personal.id, date: '2026-12-01' })
-  storage.set(subscriptionStorageKey, JSON.stringify(state.personal))
-  assert.deepEqual(loadSubscriptions(), state.personal)
-  state = reduce(state, { type: 'delete', id: personal.id })
-  assert.deepEqual(state.personal, [])
+  const store = createSubscriptionsStore()
+  assert.deepEqual(store.getSnapshot().subscriptions, [])
+  assert.equal(store.getSnapshot().isDemo, false)
+  store.startDemo()
+  assert.equal(store.getSnapshot().subscriptions.length, 7)
+  assert.equal(getSubscriptionSummary(store.getSnapshot().subscriptions).total, 18420)
+  store.exitDemo()
+  assert.deepEqual(store.getSnapshot().subscriptions, [])
 })
 
 test('the initial interface offers adding a first subscription and optional demo without fake data', () => {

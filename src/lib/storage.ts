@@ -1,7 +1,7 @@
 import type { Subscription } from '../types/subscription'
-import { categories } from '../data/categories'
 import { createDemoSubscriptions } from '../data/demoSubscriptions'
 import { parseDate } from '../utils/date'
+import { isSubscription } from './subscriptionValidation'
 
 export const subscriptionStorageKey = 'subtrack-subscriptions-v2'
 export const legacySubscriptionStorageKey = 'subtrack-subscriptions-v1'
@@ -9,33 +9,6 @@ export const profileStorageKey = 'subtrack-name'
 
 export const subscriptionKeyForUser = (userId: string) => `${subscriptionStorageKey}:user:${userId}`
 export const profileKeyForUser = (userId: string) => `${profileStorageKey}:user:${userId}`
-
-function isStoredDate(value: unknown): value is string {
-  return typeof value === 'string'
-    && /^\d{4}-\d{2}-\d{2}$/.test(value)
-    && Number.isFinite(parseDate(value).getTime())
-}
-
-function isSubscription(value: unknown): value is Subscription {
-  if (typeof value !== 'object' || value === null) return false
-  const item = value as Record<string, unknown>
-
-  return typeof item.id === 'string'
-    && typeof item.name === 'string'
-    && typeof item.plan === 'string'
-    && categories.some(category => category === item.category)
-    && typeof item.amount === 'number'
-    && Number.isFinite(item.amount)
-    && item.amount > 0
-    && (item.cycle === 'Monthly' || item.cycle === 'Yearly')
-    && isStoredDate(item.nextDate)
-    && isStoredDate(item.lastUsed)
-    && typeof item.members === 'number'
-    && Number.isInteger(item.members)
-    && item.members >= 1
-    && typeof item.paused === 'boolean'
-    && typeof item.brand === 'string'
-}
 
 function readSubscriptions(value: string | null): Subscription[] | null {
   if (value === null) return null

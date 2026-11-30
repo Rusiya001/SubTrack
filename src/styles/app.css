@@ -283,6 +283,24 @@ tbody tr:hover { background: #fcfdfb; }
 .split-explanation strong { font-size: 15px; color: #627c50; font-weight: 500; }
 .split-explanation p { font-size: 13px; color: #7f956e; line-height: 1.9; margin-top: 6px; }
 .storage-warning { margin-bottom: 20px; border: 1px solid #eaddb9; background: #faf5e7; padding: 12px 16px; border-radius: 7px; color: #8a7750; font-size: 13px; }
+.workspace-status { padding: 53px 25px; text-align: center; color: #849b75; }
+.workspace-status h2 { font-family: Manrope, sans-serif; font-size: 21px; font-weight: 600; color: #56734a; margin: 21px 0 10px; }
+.workspace-status p { font-size: 14px; line-height: 1.9; max-width: 450px; margin: 0 auto; }
+.workspace-status > button { margin-top: 24px; }
+.workspace-sync-bar { display: flex; justify-content: space-between; align-items: center; gap: 14px; color: #8da17f; font-size: 11px; margin: -12px 0 19px; line-height: 1.8; }
+.workspace-sync-bar > button { font-size: 11px; }
+.workspace-error, .local-import-banner { display: flex; align-items: center; gap: 14px; padding: 16px 19px; border: 1px solid #e9dfcb; border-radius: 8px; background: #faf6eb; color: #9b8764; font-size: 13px; line-height: 1.8; margin-bottom: 24px; }
+.workspace-error > span { flex: 1; }
+.workspace-error > button { flex-shrink: 0; }
+.local-import-banner { color: #829970; border-color: #dde8d2; background: #f0f6e9; }
+.local-import-banner > svg { flex-shrink: 0; }
+.local-import-banner > div:first-of-type { flex: 1; }
+.local-import-banner strong { font-size: 14px; color: #5f7d4e; font-weight: 550; }
+.local-import-banner p { margin-top: 4px; font-size: 12px; }
+.local-import-actions { display: flex; gap: 8px; flex-shrink: 0; }
+.subscription-fields { border: 0; padding: 0; margin: 0; min-width: 0; display: flex; flex-direction: column; gap: 17px; }
+.form-error { border: 1px solid #efdbd1; background: #fbf0eb; color: #ae7966; border-radius: 6px; padding: 11px 13px; font-size: 13px; line-height: 1.8; }
+.app-shell button:disabled { cursor: not-allowed; opacity: .55; }
 
 /* Payment calendar */
 .calendar-panel { margin-top: 27px; padding-bottom: 16px; overflow: hidden; }
@@ -448,6 +466,9 @@ tbody tr:hover { background: #fcfdfb; }
   .toast { left: calc(50% + 100px); }
 }
 @media (max-width: 790px) {
+  .local-import-banner { flex-wrap: wrap; padding: 16px; gap: 11px; }
+  .local-import-banner > div:first-of-type { min-width: 160px; }
+  .local-import-actions { margin-left: 32px; }
   .sidebar { width: 74px; padding: 26px 10px 0; }
   .wordmark { padding: 0; font-size: 0; justify-content: center; }
   .wordmark > .logo-period { display: none; }

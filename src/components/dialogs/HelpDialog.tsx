@@ -20,9 +20,11 @@ export function HelpDialog({ onClose }: HelpDialogProps) {
           Usage reminders are based on when you last marked a subscription as used.
           “I’m still using it” resets that reminder. Pausing excludes a payment from dashboard totals.
         </p>
-        <h3>Your space, on this device</h3>
+        <h3>Your space, wherever you sign in</h3>
         <p>
-          Your payments are saved in this browser. Demo changes are temporary and kept separate.
+          Your payments are saved to your account. Refresh the workspace to see changes made on another device.
+          Demo changes are temporary and kept separate. If you have earlier payments stored in this browser,
+          use the import prompt to bring them into your account.
           SubTrack doesn’t connect to your bank, collect
           money, or cancel subscriptions. Update the next payment date after paying a bill.
         </p>
