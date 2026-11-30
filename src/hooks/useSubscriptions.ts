@@ -1,25 +1,27 @@
 import { useEffect, useReducer, useState } from 'react'
 import type { Subscription } from '../types/subscription'
-import { loadSubscriptions, subscriptionStorageKey } from '../lib/storage'
+import { loadSubscriptions, subscriptionKeyForUser, subscriptionStorageKey } from '../lib/storage'
 import { dateKey, today } from '../utils/date'
 import { createDemoSubscriptions } from '../data/demoSubscriptions'
 import { subscriptionWorkspaceReducer } from '../lib/subscriptionWorkspace'
 
-export function useSubscriptions() {
+export function useSubscriptions(userId?: string, demoOnly = false) {
   const [workspace, dispatch] = useReducer(subscriptionWorkspaceReducer, undefined, () => ({
-    personal: loadSubscriptions(),
-    demo: null,
+    personal: demoOnly ? [] : loadSubscriptions(userId),
+    demo: demoOnly ? createDemoSubscriptions() : null,
   }))
   const [storageWarning, setStorageWarning] = useState(false)
+  const key = userId ? subscriptionKeyForUser(userId) : subscriptionStorageKey
 
   useEffect(() => {
+    if (demoOnly) return
     try {
-      localStorage.setItem(subscriptionStorageKey, JSON.stringify(workspace.personal))
+      localStorage.setItem(key, JSON.stringify(workspace.personal))
       setStorageWarning(false)
     } catch {
       setStorageWarning(true)
     }
-  }, [workspace.personal])
+  }, [workspace.personal, key, demoOnly])
 
   function saveSubscription(subscription: Subscription) {
     dispatch({ type: 'save', subscription })

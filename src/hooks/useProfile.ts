@@ -1,16 +1,17 @@
 import { useState } from 'react'
-import { profileStorageKey } from '../lib/storage'
+import { profileKeyForUser, profileStorageKey } from '../lib/storage'
 
-function loadName() {
+function loadName(key: string, fallback: string) {
   try {
-    return localStorage.getItem(profileStorageKey) || 'friend'
+    return localStorage.getItem(key) || fallback
   } catch {
-    return 'friend'
+    return fallback
   }
 }
 
-export function useProfile() {
-  const [name, setName] = useState(loadName)
+export function useProfile(userId?: string, initialName = 'friend') {
+  const key = userId ? profileKeyForUser(userId) : profileStorageKey
+  const [name, setName] = useState(() => loadName(key, initialName || 'friend'))
   const [storageWarning, setStorageWarning] = useState(false)
 
   function saveName(value: string) {
@@ -18,7 +19,7 @@ export function useProfile() {
     setName(nextName)
 
     try {
-      localStorage.setItem(profileStorageKey, nextName)
+      localStorage.setItem(key, nextName)
       setStorageWarning(false)
     } catch {
       setStorageWarning(true)

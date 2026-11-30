@@ -1,5 +1,6 @@
 import type { View } from '../../types/navigation'
 import { Icon } from '../ui/Icon'
+import { Wordmark } from '../ui/Wordmark'
 
 const navigationItems = [
   { label: 'Overview', icon: 'grid' },
@@ -14,20 +15,13 @@ type SidebarProps = {
   onNavigate: (view: View) => void
   onSettings: () => void
   onHelp: () => void
+  onSignOut?: () => void
 }
 
-export function Sidebar({ view, subscriptionCount, onNavigate, onSettings, onHelp }: SidebarProps) {
+export function Sidebar({ view, subscriptionCount, onNavigate, onSettings, onHelp, onSignOut }: SidebarProps) {
   return (
     <aside className="sidebar">
-      <a
-        href="#"
-        className="wordmark"
-        onClick={event => { event.preventDefault(); onNavigate('Overview') }}
-        aria-label="SubTrack home"
-      >
-        <span className="logo-symbol"><span /><span /></span>
-        subtrack<span className="logo-period">.</span>
-      </a>
+      <Wordmark onHome={() => onNavigate('Overview')} />
       <div className="workspace-label">YOUR WORKSPACE</div>
       <nav aria-label="Main navigation">
         {navigationItems.map(item => (
@@ -57,6 +51,11 @@ export function Sidebar({ view, subscriptionCount, onNavigate, onSettings, onHel
         <button className="nav-item" onClick={onHelp} aria-label="A little help">
           <Icon name="help" />A little help
         </button>
+        {onSignOut && (
+          <button className="nav-item" onClick={onSignOut} aria-label="Sign out">
+            <Icon name="logout" />Sign out
+          </button>
+        )}
         <div className="sidebar-footer"><span className="footer-dot" /> Less noise. More clarity.</div>
       </div>
     </aside>

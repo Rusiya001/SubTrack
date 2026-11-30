@@ -7,6 +7,9 @@ export const subscriptionStorageKey = 'subtrack-subscriptions-v2'
 export const legacySubscriptionStorageKey = 'subtrack-subscriptions-v1'
 export const profileStorageKey = 'subtrack-name'
 
+export const subscriptionKeyForUser = (userId: string) => `${subscriptionStorageKey}:user:${userId}`
+export const profileKeyForUser = (userId: string) => `${profileStorageKey}:user:${userId}`
+
 function isStoredDate(value: unknown): value is string {
   return typeof value === 'string'
     && /^\d{4}-\d{2}-\d{2}$/.test(value)
@@ -57,10 +60,12 @@ function isUntouchedLegacyExample(item: Subscription) {
     .every(key => item[key] === example[key])
 }
 
-export function loadSubscriptions(): Subscription[] {
+export function loadSubscriptions(userId?: string): Subscription[] {
   try {
-    const current = localStorage.getItem(subscriptionStorageKey)
+    const current = localStorage.getItem(userId ? subscriptionKeyForUser(userId) : subscriptionStorageKey)
     if (current !== null) return readSubscriptions(current) ?? []
+    // Older device-only records have no account owner. Never assign them implicitly.
+    if (userId) return []
 
     const legacy = readSubscriptions(localStorage.getItem(legacySubscriptionStorageKey))
     return legacy?.filter(item => !isUntouchedLegacyExample(item)) ?? []

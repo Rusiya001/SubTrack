@@ -27,33 +27,98 @@ npm run preview
 - Responsive layouts, keyboard-accessible dialogs, and reduced-motion support.
 - Browser storage for subscriptions and your display name. Missing or invalid saved data starts empty; blocked storage shows a session-only notice.
 
-Choose **Explore demo** in the header or empty workspace to try the examples, then **Exit demo**
-to return to your own payments. Reloading always returns to the personal workspace.
+Choose **Explore demo** on the account screen, in the header, or in an empty workspace to try the examples.
+**Exit demo** returns to the account screen for guests or your personal workspace when signed in.
+Reloading restores your account session and exits demo mode.
 The upgrade from the first prototype removes untouched sample records while preserving
 user-created or customized subscriptions. The original browser-storage entry is kept as a backup.
 
-This is a local interface prototype. Shared plans show calculated equal shares, without collecting or settling payments. The dashboard tracks full bill amounts. Update the next payment date after paying a bill. There is no bank connection, account system, automatic cancellation, or cross-device synchronization yet.
+Accounts use Supabase Auth. Subscription records still stay in this browser, separated by account;
+cloud subscription storage is the next phase. A new account starts empty and does not silently
+inherit another account’s or the old anonymous prototype’s payments. Old unowned storage is preserved.
+Shared plans show calculated equal shares, without collecting or settling payments. The dashboard
+tracks full bill amounts. Update the next payment date after paying a bill. Bank connections,
+automatic cancellation, and cross-device subscription synchronization are not implemented yet.
 
 Fonts load from Google Fonts when available, with system-font fallbacks. Brand marks and illustrations are drawn locally.
+
+## Enable accounts
+
+1. Create a project at [Supabase](https://supabase.com/dashboard). Save the database password privately;
+   the frontend does not need it.
+2. From the project’s **Connect** dialog, copy the **Project URL** and **publishable key**.
+   Use a key starting with `sb_publishable_`. Secret and service-role keys are not accepted by the frontend.
+3. Copy `.env.example` to `.env.local` and replace its example values:
+
+   ```dotenv
+   VITE_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
+   VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_YOUR_PUBLIC_KEY
+   ```
+
+4. In **Authentication → URL Configuration**, set the development Site URL to `http://localhost:5173`.
+   Add `http://localhost:5173/**` and `http://127.0.0.1:5173/**` to the allowed redirect URLs.
+   If you use another port, add that origin too.
+5. Enable email/password sign-in and keep email confirmation enabled. The forms require at least
+   eight characters for new passwords; align the project’s password policy with that or use a stricter policy.
+   Keep Supabase’s default confirmation and recovery link templates using `{{ .ConfirmationURL }}`.
+6. Configure email delivery. Supabase’s built-in email sender is restricted to project team addresses
+   and is rate-limited; use the email associated with your project team for initial testing.
+   Configure [custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp) before inviting other users.
+7. Restart `npm run dev` after changing environment values.
+
+Until configured, the account screens explain that account access is being set up. Forms are disabled,
+and guest demo mode remains available. No fake account is created locally.
+
+When hosting, set the same two public variables in the host’s build environment, set Supabase’s
+Site URL to your HTTPS domain, and allow its confirmation and recovery URLs. Use exact production
+URLs such as `https://YOUR_DOMAIN/` and `https://YOUR_DOMAIN/?auth=reset`; local wildcards are for development.
+Rebuild after changing Vite environment values. `.env.local` and other private environment files are ignored by Git.
+
+### Account behavior
+
+- Sign-up supports email confirmation; sign-in opens the authenticated workspace.
+- Forgot password sends a recovery link. The reset page requires a valid Supabase session.
+- Confirmation and recovery tokens are checked with Supabase and removed from the address bar.
+- Sessions restore on reload, renew before expiry, and synchronize sign-out between browser tabs.
+- Sign-out clears access on this device immediately and attempts to revoke its refresh session remotely.
+- Passwords are sent only to the configured Supabase Auth service and are never saved by the app.
+
+The dependency-free client in `src/lib/authClient.ts` uses Supabase’s documented
+[Auth REST API](https://github.com/supabase/auth/blob/master/openapi.yaml) and browser
+[implicit callback flow](https://supabase.com/docs/guides/auth/sessions/implicit-flow).
+React integration is in `useAuth`; forms and account layouts remain separate components.
+
+### Live verification after connecting Supabase
+
+1. Create an account and confirm its email. Sign in and verify the workspace starts at Rs. 0.
+2. Add a subscription, reload, and verify that the session and this device’s payment persist.
+3. Sign out and sign in with a second account. Verify that the first account’s records are absent.
+4. Request a reset email, follow its link, save a new password, then sign out and sign in with it.
+5. Try an expired link and confirm it offers a new reset request.
+6. Open two tabs and sign out in one; the other should return to account entry.
+7. Explore the guest demo, change its examples, and exit; it must not change personal payments.
+
+Live account creation and email delivery need your own project configuration. Automated tests use a mocked Auth service.
 
 ## Code structure
 
 ```text
 src/
   components/
+    auth/            Account layout and reusable password fields
     dashboard/       Summary cards, usage reminder, and upcoming payments
     dialogs/         Help, settings, and reminders
     layout/          Sidebar, header, page heading, and footer
     subscriptions/   Reusable list, rows, filters, editor, and brand marks
     ui/              Shared icons, modal, and toast
-  pages/             Overview, subscriptions, shared subscriptions, and calendar
-  hooks/             Subscription persistence and profile state
-  lib/               Subscription calculations, filtering, and storage validation
+  pages/             Account entry, workspace shell, and individual workspace screens
+  hooks/             Auth sessions, subscription persistence, and profile state
+  lib/               Auth API client, configuration, validation, and subscription logic
   data/              Optional demo subscriptions, categories, and page descriptions
   types/             Shared TypeScript models
   utils/             Date and currency helpers
   styles/            Application styles and responsive layouts
-  App.tsx            Navigation, page composition, and action handlers
+  App.tsx            Account access, recovery flow, and guest demo entry
   index.css          Global typography and base styles
   main.tsx           React entry point
 ```
@@ -71,4 +136,6 @@ npm test
 npm run build
 ```
 
-Tests cover empty startup, saved-data validation and migration, demo isolation, and the rendered empty workspace.
+Tests cover account requests, recovery and expired links, session restoration and rotation,
+sign-out races, account separation, empty startup, migration, and demo isolation. Auth requests
+are mocked; tests do not create accounts or send emails.

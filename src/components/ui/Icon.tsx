@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-export type IconName = 'grid' | 'layers' | 'calendar' | 'users' | 'settings' | 'help' | 'plus' | 'chevron' | 'search' | 'bell' | 'close' | 'check' | 'wallet' | 'sparkles' | 'gym' | 'wifi' | 'phone'
+export type IconName = 'grid' | 'layers' | 'calendar' | 'users' | 'settings' | 'help' | 'plus' | 'chevron' | 'search' | 'bell' | 'close' | 'check' | 'wallet' | 'sparkles' | 'gym' | 'wifi' | 'phone' | 'logout' | 'lock' | 'eye' | 'eye-off'
 export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
   const paths: Record<IconName, ReactNode> = {
     grid: <><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></>,
@@ -20,6 +20,10 @@ export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
     gym: <><path d="m6 6 12 12M3 8l5-5M2 5l3-3M16 21l5-5M19 22l3-3M5 12l7-7M12 19l7-7" /></>,
     wifi: <><path d="M2 8a16 16 0 0 1 20 0M5 12a11 11 0 0 1 14 0M8.5 16a5.5 5.5 0 0 1 7 0" /><circle cx="12" cy="20" r=".6" /></>,
     phone: <><rect x="6" y="2" width="12" height="20" rx="3" /><path d="M10 5h4M11 18h2" /></>,
+    logout: <><path d="M9 3H4v18h5M10 12h11m-4-4 4 4-4 4" /></>,
+    lock: <><rect x="5" y="10" width="14" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3" /></>,
+    eye: <><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></>,
+    'eye-off': <><path d="m3 3 18 18M9.5 5.3A12 12 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.1 3.9M6 6.5A19 19 0 0 0 2 12s3.5 7 10 7a12 12 0 0 0 5-1M10 10a3 3 0 0 0 4 4" /></>,
   }
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>
 }

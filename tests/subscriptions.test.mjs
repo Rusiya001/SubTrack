@@ -8,7 +8,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 const server = await createServer({
   configFile: false,
   plugins: [react()],
-  server: { middlewareMode: true },
+  server: { middlewareMode: true, hmr: false, ws: false },
   appType: 'custom',
 })
 const { loadSubscriptions, subscriptionStorageKey, legacySubscriptionStorageKey } =
@@ -16,7 +16,7 @@ const { loadSubscriptions, subscriptionStorageKey, legacySubscriptionStorageKey 
 const { createDemoSubscriptions } = await server.ssrLoadModule('/src/data/demoSubscriptions.ts')
 const { subscriptionWorkspaceReducer: reduce } = await server.ssrLoadModule('/src/lib/subscriptionWorkspace.ts')
 const { getSubscriptionSummary } = await server.ssrLoadModule('/src/lib/subscriptions.ts')
-const { default: App } = await server.ssrLoadModule('/src/App.tsx')
+const { WorkspacePage } = await server.ssrLoadModule('/src/pages/WorkspacePage.tsx')
 let storage
 
 beforeEach(() => {
@@ -128,7 +128,7 @@ test('real workspace actions update personal records and survive storage reload'
 })
 
 test('the initial interface offers adding a first subscription and optional demo without fake data', () => {
-  const html = renderToStaticMarkup(createElement(App))
+  const html = renderToStaticMarkup(createElement(WorkspacePage))
   assert.match(html, /Add your first subscription/)
   assert.match(html, /Explore demo/)
   assert.match(html, /0 upcoming payments/)

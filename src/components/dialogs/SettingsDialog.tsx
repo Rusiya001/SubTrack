@@ -6,9 +6,10 @@ type SettingsDialogProps = {
   onSave: (name: string) => void
   onClose: () => void
   isDemo?: boolean
+  email?: string
 }
 
-export function SettingsDialog({ name, onSave, onClose, isDemo = false }: SettingsDialogProps) {
+export function SettingsDialog({ name, onSave, onClose, isDemo = false, email }: SettingsDialogProps) {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const data = new FormData(event.currentTarget)
@@ -18,6 +19,7 @@ export function SettingsDialog({ name, onSave, onClose, isDemo = false }: Settin
   return (
     <Modal title="Your little workspace." onClose={onClose}>
       <form className="subscription-form" onSubmit={handleSubmit}>
+        {email && <label>Account email<input value={email} readOnly /></label>}
         <label>
           What should we call you?
           <input name="name" defaultValue={name === 'friend' ? '' : name} placeholder="Your first name" maxLength={40} autoFocus />
