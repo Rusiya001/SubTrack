@@ -10,6 +10,8 @@ type OverviewPageProps = {
   summary: SubscriptionSummary
   name: string
   storageWarning: boolean
+  isDemo?: boolean
+  onExploreDemo?: () => void
   onAdd: () => void
   onSelect: (subscription: Subscription) => void
   onMarkUsed: (subscription: Subscription) => void
@@ -21,6 +23,8 @@ export function OverviewPage({
   summary,
   name,
   storageWarning,
+  isDemo,
+  onExploreDemo,
   onAdd,
   onSelect,
   onMarkUsed,
@@ -28,11 +32,15 @@ export function OverviewPage({
 }: OverviewPageProps) {
   return (
     <>
-      <UsageReminder unused={summary.unused} name={name} onMarkUsed={onMarkUsed} />
+      {summary.active.length > 0 && (
+        <UsageReminder unused={summary.unused} name={name} onMarkUsed={onMarkUsed} />
+      )}
       <div className="content-grid">
         <SubscriptionList
           subscriptions={subscriptions}
           storageWarning={storageWarning}
+          isDemo={isDemo}
+          onExploreDemo={onExploreDemo}
           onAdd={onAdd}
           onSelect={onSelect}
         />

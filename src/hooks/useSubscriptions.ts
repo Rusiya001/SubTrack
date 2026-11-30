@@ -1,41 +1,43 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useReducer, useState } from 'react'
 import type { Subscription } from '../types/subscription'
 import { loadSubscriptions, subscriptionStorageKey } from '../lib/storage'
 import { dateKey, today } from '../utils/date'
+import { createDemoSubscriptions } from '../data/demoSubscriptions'
+import { subscriptionWorkspaceReducer } from '../lib/subscriptionWorkspace'
 
 export function useSubscriptions() {
-  const [subscriptions, setSubscriptions] = useState<Subscription[]>(loadSubscriptions)
+  const [workspace, dispatch] = useReducer(subscriptionWorkspaceReducer, undefined, () => ({
+    personal: loadSubscriptions(),
+    demo: null,
+  }))
   const [storageWarning, setStorageWarning] = useState(false)
 
   useEffect(() => {
     try {
-      localStorage.setItem(subscriptionStorageKey, JSON.stringify(subscriptions))
+      localStorage.setItem(subscriptionStorageKey, JSON.stringify(workspace.personal))
       setStorageWarning(false)
     } catch {
       setStorageWarning(true)
     }
-  }, [subscriptions])
+  }, [workspace.personal])
 
   function saveSubscription(subscription: Subscription) {
-    setSubscriptions(previous =>
-      previous.some(item => item.id === subscription.id)
-        ? previous.map(item => item.id === subscription.id ? subscription : item)
-        : [...previous, subscription],
-    )
+    dispatch({ type: 'save', subscription })
   }
 
   function deleteSubscription(id: string) {
-    setSubscriptions(previous => previous.filter(item => item.id !== id))
+    dispatch({ type: 'delete', id })
   }
 
   function markSubscriptionUsed(subscription: Subscription) {
-    setSubscriptions(previous => previous.map(item =>
-      item.id === subscription.id ? { ...item, lastUsed: dateKey(today()) } : item,
-    ))
+    dispatch({ type: 'mark-used', id: subscription.id, date: dateKey(today()) })
   }
 
   return {
-    subscriptions,
+    subscriptions: workspace.demo ?? workspace.personal,
+    isDemo: workspace.demo !== null,
+    startDemo: () => dispatch({ type: 'start-demo', subscriptions: createDemoSubscriptions() }),
+    exitDemo: () => dispatch({ type: 'exit-demo' }),
     storageWarning,
     saveSubscription,
     deleteSubscription,

@@ -39,7 +39,7 @@ export function SummaryCards({ summary, onViewShared }: SummaryCardsProps) {
         </div>
         <div className="spending-footer">
           <span><span className="mint-dot" />{upcoming.length} upcoming payments</span>
-          <SpendingSparkline />
+          {upcoming.length > 0 && <SpendingSparkline />}
         </div>
       </section>
       <section className="stat-card active-card">
@@ -50,7 +50,9 @@ export function SummaryCards({ summary, onViewShared }: SummaryCardsProps) {
         <div className="stat-number">{active.length}<span>little commitments</span></div>
         <div className="stat-bottom">
           <span className="stacked-brands">
-            {active.slice(0, 4).map(item => <Brand key={item.id} subscription={item} small />)}
+            {active.length > 0
+              ? active.slice(0, 4).map(item => <Brand key={item.id} subscription={item} small />)
+              : <span className="stat-empty-label">No active plans yet</span>}
           </span>
           <span>{money(monthly)}<small> / month</small></span>
         </div>
@@ -59,7 +61,9 @@ export function SummaryCards({ summary, onViewShared }: SummaryCardsProps) {
         <div className="stat-label"><span>BETTER TOGETHER</span><Icon name="users" size={19} /></div>
         <div className="stat-number">{shared.length}<span>shared subscriptions</span></div>
         <div className="shared-bottom">
-          <span className="people-avatars"><i>You</i><i>A</i><i>K</i></span>
+          {shared.length > 0
+            ? <span className="people-avatars"><i>You</i><i><Icon name="users" size={12} /></i></span>
+            : <span className="stat-empty-label">No shared plans yet</span>}
           <button className="text-button" onClick={onViewShared}>
             View shared plans <Icon name="chevron" size={14} />
           </button>

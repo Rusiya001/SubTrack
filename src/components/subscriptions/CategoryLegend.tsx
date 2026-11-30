@@ -1,4 +1,4 @@
-import { categories } from '../../data/subscriptions'
+import { categories } from '../../data/categories'
 
 export function CategoryLegend() {
   return (

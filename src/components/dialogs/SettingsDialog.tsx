@@ -5,9 +5,10 @@ type SettingsDialogProps = {
   name: string
   onSave: (name: string) => void
   onClose: () => void
+  isDemo?: boolean
 }
 
-export function SettingsDialog({ name, onSave, onClose }: SettingsDialogProps) {
+export function SettingsDialog({ name, onSave, onClose, isDemo = false }: SettingsDialogProps) {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const data = new FormData(event.currentTarget)
@@ -23,7 +24,9 @@ export function SettingsDialog({ name, onSave, onClose }: SettingsDialogProps) {
         </label>
         <label>Currency<input value="LKR — Sri Lankan rupee (Rs.)" readOnly /></label>
         <p className="settings-note">
-          This first version saves your subscriptions in your browser on this device.
+          {isDemo
+            ? 'Demo profile changes last until you leave demo mode.'
+            : 'This first version saves your subscriptions in your browser on this device.'}
         </p>
         <div className="form-actions">
           <button className="primary-button">Save preferences</button>

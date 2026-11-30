@@ -6,6 +6,7 @@ import { Icon } from '../ui/Icon'
 import { SubscriptionRow } from './SubscriptionRow'
 import { SubscriptionFilters } from './SubscriptionFilters'
 import { CategoryLegend } from './CategoryLegend'
+import { EmptySubscriptions } from './EmptySubscriptions'
 
 type SubscriptionListProps = {
   subscriptions: Subscription[]
@@ -13,6 +14,8 @@ type SubscriptionListProps = {
   storageWarning: boolean
   onAdd: () => void
   onSelect: (subscription: Subscription) => void
+  isDemo?: boolean
+  onExploreDemo?: () => void
   children?: ReactNode
 }
 
@@ -22,6 +25,8 @@ export function SubscriptionList({
   storageWarning,
   onAdd,
   onSelect,
+  isDemo = false,
+  onExploreDemo,
   children,
 }: SubscriptionListProps) {
   const [filter, setFilter] = useState<SubscriptionFilter>('All subscriptions')
@@ -48,15 +53,17 @@ export function SubscriptionList({
             <Icon name="plus" size={19} />
           </button>
         </div>
-        <SubscriptionFilters
+        {subscriptions.length > 0 && <SubscriptionFilters
           filter={filter}
           search={search}
           showShares={showShares}
           onFilterChange={setFilter}
           onSearchChange={setSearch}
-        />
+        />}
         <div className="table-scroll">
-          <table>
+          {subscriptions.length === 0 ? (
+            <EmptySubscriptions shared={showShares} onAdd={onAdd} onExploreDemo={onExploreDemo} />
+          ) : <table>
             <thead>
               <tr>
                 <th>SUBSCRIPTION</th>
@@ -71,8 +78,8 @@ export function SubscriptionList({
                 <SubscriptionRow key={item.id} item={item} showShares={showShares} onSelect={onSelect} />
               ))}
             </tbody>
-          </table>
-          {shown.length === 0 && (
+          </table>}
+          {subscriptions.length > 0 && shown.length === 0 && (
             <div className="empty-state">
               <Icon name="search" size={28} />
               <h3>No subscriptions here.</h3>
@@ -88,7 +95,7 @@ export function SubscriptionList({
             {showShares ? 'Equal splits include you' : 'A little awareness goes a long way'}
           </span>
           <span className="local-label">
-            <Icon name="check" size={13} />{storageWarning ? 'Session only' : 'Saved on this device'}
+            <Icon name="check" size={13} />{isDemo ? 'Demo changes are temporary' : storageWarning ? 'Session only' : 'Saved on this device'}
           </span>
         </div>
       </section>

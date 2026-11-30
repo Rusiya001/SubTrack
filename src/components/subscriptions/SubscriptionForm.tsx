@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import type { Category, Subscription } from '../../types/subscription'
-import { categories } from '../../data/subscriptions'
+import { categories } from '../../data/categories'
 import { dateKey, offsetDate, parseDate, today } from '../../utils/date'
 import { Modal } from '../ui/Modal'
 

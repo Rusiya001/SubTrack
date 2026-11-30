@@ -7,8 +7,8 @@ export function HelpDialog({ onClose }: HelpDialogProps) {
     <Modal title="A little help, right here." onClose={onClose}>
       <div className="help-content">
         <p>
-          SubTrack keeps your recurring payments in one place. The starting subscriptions
-          are examples—edit or delete them to make this space yours.
+          SubTrack keeps your recurring payments in one place. Your workspace starts empty.
+          Add your own payments, or choose Explore demo to try the example subscriptions.
         </p>
         <h3>Make it your own</h3>
         <p>
@@ -22,7 +22,8 @@ export function HelpDialog({ onClose }: HelpDialogProps) {
         </p>
         <h3>Your space, on this device</h3>
         <p>
-          Changes are saved in this browser. SubTrack doesn’t connect to your bank, collect
+          Your payments are saved in this browser. Demo changes are temporary and kept separate.
+          SubTrack doesn’t connect to your bank, collect
           money, or cancel subscriptions. Update the next payment date after paying a bill.
         </p>
       </div>

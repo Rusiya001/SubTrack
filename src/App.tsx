@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { Fragment, useCallback, useState } from 'react'
 import type { InfoDialog, View } from './types/navigation'
 import type { Subscription } from './types/subscription'
 import { pageDetails } from './data/navigation'
@@ -9,6 +9,7 @@ import { Sidebar } from './components/layout/Sidebar'
 import { Header } from './components/layout/Header'
 import { PageHeading } from './components/layout/PageHeading'
 import { Footer } from './components/layout/Footer'
+import { DemoBanner } from './components/layout/DemoBanner'
 import { SummaryCards } from './components/dashboard/SummaryCards'
 import { SubscriptionForm } from './components/subscriptions/SubscriptionForm'
 import { HelpDialog } from './components/dialogs/HelpDialog'
@@ -26,12 +27,24 @@ function App() {
   const [editor, setEditor] = useState<Subscription | 'new' | null>(null)
   const [info, setInfo] = useState<InfoDialog | null>(null)
   const [toast, setToast] = useState('')
+  const [demoName, setDemoName] = useState('friend')
   const tracker = useSubscriptions()
   const profile = useProfile()
   const summary = getSubscriptionSummary(tracker.subscriptions)
-  const storageWarning = tracker.storageWarning || profile.storageWarning
+  const storageWarning = !tracker.isDemo && (tracker.storageWarning || profile.storageWarning)
+  const displayName = tracker.isDemo ? demoName : profile.name
   const details = pageDetails[view]
   const dismissToast = useCallback(() => setToast(''), [])
+
+  function changeDemoMode(enabled: boolean) {
+    setEditor(null)
+    setInfo(null)
+    setToast('')
+    setView('Overview')
+    setDemoName('friend')
+    if (enabled) tracker.startDemo()
+    else tracker.exitDemo()
+  }
 
   function addSubscription() {
     setEditor('new')
@@ -62,7 +75,8 @@ function App() {
   }
 
   function saveProfile(name: string) {
-    profile.saveName(name)
+    if (tracker.isDemo) setDemoName(name)
+    else profile.saveName(name)
     setInfo(null)
     setToast('Your workspace feels a little more you.')
   }
@@ -71,6 +85,8 @@ function App() {
     const listProps = {
       subscriptions: tracker.subscriptions,
       storageWarning,
+      isDemo: tracker.isDemo,
+      onExploreDemo: tracker.isDemo ? undefined : () => changeDemoMode(true),
       onAdd: addSubscription,
       onSelect: selectSubscription,
     }
@@ -81,7 +97,7 @@ function App() {
           <OverviewPage
             {...listProps}
             summary={summary}
-            name={profile.name}
+            name={displayName}
             onMarkUsed={markUsed}
             onCalendar={() => setView('Calendar')}
           />
@@ -107,12 +123,15 @@ function App() {
       <div className="main-shell">
         <Header
           view={view}
-          name={profile.name}
+          name={displayName}
+          isDemo={tracker.isDemo}
+          onExploreDemo={() => changeDemoMode(true)}
           hasReminders={Boolean(summary.unused || summary.upcoming.length || summary.overdue.length)}
           onReminders={() => setInfo('notifications')}
           onSettings={() => setInfo('settings')}
         />
         <main>
+          {tracker.isDemo && <DemoBanner onExit={() => changeDemoMode(false)} />}
           <PageHeading title={details.title} description={details.description} onAdd={addSubscription} />
           {storageWarning && (
             <div className="storage-warning" role="alert">
@@ -120,7 +139,7 @@ function App() {
             </div>
           )}
           <SummaryCards summary={summary} onViewShared={() => setView('Shared subscriptions')} />
-          {renderPage()}
+          <Fragment key={tracker.isDemo ? 'demo' : 'personal'}>{renderPage()}</Fragment>
           <Footer />
         </main>
       </div>
@@ -134,7 +153,7 @@ function App() {
       )}
       {info === 'help' && <HelpDialog onClose={() => setInfo(null)} />}
       {info === 'settings' && (
-        <SettingsDialog name={profile.name} onSave={saveProfile} onClose={() => setInfo(null)} />
+        <SettingsDialog name={displayName} isDemo={tracker.isDemo} onSave={saveProfile} onClose={() => setInfo(null)} />
       )}
       {info === 'notifications' && (
         <RemindersDialog

@@ -1,8 +1,10 @@
 import type { Subscription } from '../types/subscription'
-import { categories, initialSubscriptions } from '../data/subscriptions'
+import { categories } from '../data/categories'
+import { createDemoSubscriptions } from '../data/demoSubscriptions'
 import { parseDate } from '../utils/date'
 
-export const subscriptionStorageKey = 'subtrack-subscriptions-v1'
+export const subscriptionStorageKey = 'subtrack-subscriptions-v2'
+export const legacySubscriptionStorageKey = 'subtrack-subscriptions-v1'
 export const profileStorageKey = 'subtrack-name'
 
 function isStoredDate(value: unknown): value is string {
@@ -32,13 +34,39 @@ function isSubscription(value: unknown): value is Subscription {
     && typeof item.brand === 'string'
 }
 
+function readSubscriptions(value: string | null): Subscription[] | null {
+  if (value === null) return null
+  const saved: unknown = JSON.parse(value)
+  return Array.isArray(saved) && saved.every(isSubscription) ? saved : null
+}
+
+function isUntouchedLegacyExample(item: Subscription) {
+  // Identify only the original examples, including their relative payment/usage dates.
+  // Customized examples and user-created payments must survive the upgrade.
+  const offsets: Record<string, number> = {
+    netflix: 2, spotify: 5, adobe: 8, google: 12, gym: 15, internet: 20, phone: 25,
+  }
+  const offset = offsets[item.id]
+  if (typeof offset !== 'number') return false
+
+  const referenceDate = parseDate(item.nextDate)
+  referenceDate.setDate(referenceDate.getDate() - offset)
+  const example = createDemoSubscriptions(referenceDate).find(example => example.id === item.id)
+
+  return example !== undefined && (Object.keys(example) as (keyof Subscription)[])
+    .every(key => item[key] === example[key])
+}
+
 export function loadSubscriptions(): Subscription[] {
   try {
-    const saved: unknown = JSON.parse(localStorage.getItem(subscriptionStorageKey) ?? 'null')
-    if (Array.isArray(saved) && saved.every(isSubscription)) return saved
+    const current = localStorage.getItem(subscriptionStorageKey)
+    if (current !== null) return readSubscriptions(current) ?? []
+
+    const legacy = readSubscriptions(localStorage.getItem(legacySubscriptionStorageKey))
+    return legacy?.filter(item => !isUntouchedLegacyExample(item)) ?? []
   } catch {
     // Keep the workspace usable when storage is blocked or its contents are invalid.
   }
 
-  return initialSubscriptions()
+  return []
 }

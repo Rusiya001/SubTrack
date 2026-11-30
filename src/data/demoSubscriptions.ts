@@ -1,9 +1,13 @@
-import type { Category, Subscription } from '../types/subscription'
-import { offsetDate } from '../utils/date'
+import type { Subscription } from '../types/subscription'
+import { dateKey, today } from '../utils/date'
 
-export const categories: Category[] = ['Entertainment', 'Productivity', 'Lifestyle', 'Utilities']
+export function createDemoSubscriptions(referenceDate = today()): Subscription[] {
+  function offsetDate(offset: number) {
+    const date = new Date(referenceDate)
+    date.setDate(date.getDate() + offset)
+    return dateKey(date)
+  }
 
-export function initialSubscriptions(): Subscription[] {
   return [
     { id: 'netflix', name: 'Netflix', plan: 'Premium plan', category: 'Entertainment', amount: 2490, cycle: 'Monthly', nextDate: offsetDate(2), lastUsed: offsetDate(-1), members: 3, paused: false, brand: 'netflix' },
     { id: 'spotify', name: 'Spotify', plan: 'Duo plan', category: 'Entertainment', amount: 690, cycle: 'Monthly', nextDate: offsetDate(5), lastUsed: offsetDate(0), members: 2, paused: false, brand: 'spotify' },

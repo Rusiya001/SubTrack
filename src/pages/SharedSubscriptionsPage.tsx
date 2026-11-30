@@ -7,6 +7,8 @@ type SharedSubscriptionsPageProps = {
   subscriptions: Subscription[]
   savings: number
   storageWarning: boolean
+  isDemo?: boolean
+  onExploreDemo?: () => void
   onAdd: () => void
   onSelect: (subscription: Subscription) => void
 }
@@ -17,7 +19,7 @@ export function SharedSubscriptionsPage({ subscriptions, savings, ...listProps }
   return (
     <div className="content-grid full-width">
       <SubscriptionList subscriptions={shared} showShares {...listProps}>
-        <div className="split-explanation">
+        {shared.length > 0 && <div className="split-explanation">
           <Icon name="users" />
           <div>
             <strong>Sharing makes a difference.</strong>
@@ -26,7 +28,7 @@ export function SharedSubscriptionsPage({ subscriptions, savings, ...listProps }
               estimate; payments and reimbursements aren’t processed here.
             </p>
           </div>
-        </div>
+        </div>}
       </SubscriptionList>
     </div>
   )

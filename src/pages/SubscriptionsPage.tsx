@@ -4,6 +4,8 @@ import { SubscriptionList } from '../components/subscriptions/SubscriptionList'
 type SubscriptionsPageProps = {
   subscriptions: Subscription[]
   storageWarning: boolean
+  isDemo?: boolean
+  onExploreDemo?: () => void
   onAdd: () => void
   onSelect: (subscription: Subscription) => void
 }
