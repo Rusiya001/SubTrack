@@ -7,6 +7,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 
 const server = await createServer({
   configFile: false,
+  envDir: false,
   plugins: [react()],
   server: { middlewareMode: true, hmr: false, ws: false },
   appType: 'custom',

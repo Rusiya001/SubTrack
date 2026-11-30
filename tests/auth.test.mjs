@@ -5,7 +5,7 @@ import react from '@vitejs/plugin-react'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
-const server = await createServer({ configFile: false, plugins: [react()], server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom' })
+const server = await createServer({ configFile: false, envDir: false, plugins: [react()], server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom' })
 const { createAuthClient } = await server.ssrLoadModule('/src/lib/authClient.ts')
 const { readAuthConfig } = await server.ssrLoadModule('/src/lib/authConfig.ts')
 const { validateAuthForm } = await server.ssrLoadModule('/src/lib/authValidation.ts')

@@ -138,6 +138,8 @@ export function WorkspacePage({
         <Header
           view={view}
           name={displayName}
+          email={demoOnly ? undefined : email}
+          onSignOut={onSignOut}
           isDemo={tracker.isDemo}
           onExploreDemo={() => changeDemoMode(true)}
           hasReminders={Boolean(summary.unused || summary.upcoming.length || summary.overdue.length)}

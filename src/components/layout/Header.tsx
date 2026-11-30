@@ -1,6 +1,7 @@
 import type { View } from '../../types/navigation'
 import { today } from '../../utils/date'
 import { Icon } from '../ui/Icon'
+import { AccountMenu } from './AccountMenu'
 
 type HeaderProps = {
   view: View
@@ -10,9 +11,11 @@ type HeaderProps = {
   onSettings: () => void
   isDemo: boolean
   onExploreDemo: () => void
+  email?: string
+  onSignOut?: () => void
 }
 
-export function Header({ view, name, hasReminders, onReminders, onSettings, isDemo, onExploreDemo }: HeaderProps) {
+export function Header({ view, name, hasReminders, onReminders, onSettings, isDemo, onExploreDemo, email, onSignOut }: HeaderProps) {
   return (
     <header className="topbar">
       <div className="breadcrumb">
@@ -33,9 +36,7 @@ export function Header({ view, name, hasReminders, onReminders, onSettings, isDe
           <Icon name="bell" />
           {hasReminders && <span className="notification-dot" />}
         </button>
-        <button className="avatar" aria-label="Profile settings" onClick={onSettings}>
-          {name === 'friend' ? 'S' : name.charAt(0).toUpperCase()}
-        </button>
+        <AccountMenu name={name} email={email} onSettings={onSettings} onSignOut={onSignOut} />
       </div>
     </header>
   )
