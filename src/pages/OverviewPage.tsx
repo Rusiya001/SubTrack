@@ -1,0 +1,46 @@
+import type { Subscription } from '../types/subscription'
+import type { SubscriptionSummary } from '../lib/subscriptions'
+import { UsageReminder } from '../components/dashboard/UsageReminder'
+import { UpcomingPayments } from '../components/dashboard/UpcomingPayments'
+import { MindfulCard } from '../components/dashboard/MindfulCard'
+import { SubscriptionList } from '../components/subscriptions/SubscriptionList'
+
+type OverviewPageProps = {
+  subscriptions: Subscription[]
+  summary: SubscriptionSummary
+  name: string
+  storageWarning: boolean
+  onAdd: () => void
+  onSelect: (subscription: Subscription) => void
+  onMarkUsed: (subscription: Subscription) => void
+  onCalendar: () => void
+}
+
+export function OverviewPage({
+  subscriptions,
+  summary,
+  name,
+  storageWarning,
+  onAdd,
+  onSelect,
+  onMarkUsed,
+  onCalendar,
+}: OverviewPageProps) {
+  return (
+    <>
+      <UsageReminder unused={summary.unused} name={name} onMarkUsed={onMarkUsed} />
+      <div className="content-grid">
+        <SubscriptionList
+          subscriptions={subscriptions}
+          storageWarning={storageWarning}
+          onAdd={onAdd}
+          onSelect={onSelect}
+        />
+        <aside className="right-column">
+          <UpcomingPayments upcoming={summary.upcoming} onSelect={onSelect} onCalendar={onCalendar} />
+          <MindfulCard />
+        </aside>
+      </div>
+    </>
+  )
+}
