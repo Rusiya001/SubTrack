@@ -12,6 +12,8 @@ type SharedSubscriptionsPageProps = {
   onExploreDemo?: () => void
   onAdd: () => void
   onSelect: (subscription: Subscription) => void
+  onMarkPaid?: (subscription: Subscription) => void
+  busy?: boolean
 }
 
 export function SharedSubscriptionsPage({ subscriptions, savings, ...listProps }: SharedSubscriptionsPageProps) {

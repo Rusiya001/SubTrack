@@ -23,6 +23,7 @@ npm run preview
 - Optional demo mode with seven editable example payments totaling Rs. 18,420. Demo changes are temporary and kept separate from personal subscriptions and profile preferences.
 - Add, edit, pause, and delete subscriptions; search by name, plan, or category.
 - Monthly and yearly billing, a payment calendar, and equal splits for shared subscriptions.
+- Mark bills as paid, keep payment history, and advance the next due date by one billing period.
 - A usage reminder after 30 days without a check-in. The Gym example starts at 47 days.
 - Responsive layouts, keyboard-accessible dialogs, and reduced-motion support.
 - Account-backed subscription storage in Supabase, with loading states, retries, and server-confirmed changes.
@@ -40,8 +41,9 @@ through Supabase’s Data API. Each request uses the signed-in user’s token an
 database Row Level Security enforces ownership. A new account starts empty and does not silently
 inherit another account’s or the old anonymous prototype’s payments. Old unowned storage is preserved.
 Shared plans show calculated equal shares, without collecting or settling payments. The dashboard
-tracks full bill amounts. Update the next payment date after paying a bill. Bank connections,
-and automatic cancellation are not implemented. Changes from other devices appear on reload,
+tracks full bill amounts. After paying a provider, choose **Mark as paid** to record that bill
+and advance its next due date. Bank connections and automatic cancellation are not implemented.
+Changes from other devices appear on reload,
 when returning to the app, or when choosing **Refresh payments**; live push updates are not implemented.
 
 Fonts load from Google Fonts when available, with system-font fallbacks. Brand marks and illustrations are drawn locally.
@@ -127,6 +129,40 @@ headcount; actual shared access between accounts will need a separate membership
 See [Supabase Row Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security)
 for how the policies enforce ownership.
 
+### Enable payment history and Mark as paid
+
+Run this update after creating the subscriptions table above. If you already created that table,
+run only this new file; do not rerun the first migration.
+
+1. Open **SQL Editor → New query** in your Supabase project.
+2. Copy the entire contents of `supabase/migrations/202612010002_record_subscription_payments.sql`
+   into the editor and click **Run** once.
+3. Refresh SubTrack. Under an active subscription's next payment date, choose **Mark as paid**.
+4. Review the bill amount and proposed next date, then confirm. Open a subscription and choose
+   **View payment history** to see its latest 50 payment records.
+
+The update adds `subscription_payments` and an authenticated `mark_subscription_paid` database
+function. It preserves existing subscriptions and inserts no example records. The function records
+the current full bill amount and advances the due date together in one transaction. Payment dates
+use Sri Lanka time. Each account can read only its own history; the client cannot insert, edit, or
+delete history directly. Deleting a subscription also deletes its payment history.
+
+Monthly dates keep their billing day through shorter months: January 31 becomes February 28,
+then March 31. Yearly February 29 bills return to that day in a leap year. Overdue payments advance
+one scheduled period at a time. Usage check-ins remain separate, and paused subscriptions must be
+resumed first. Duplicate requests for a recorded period do not advance the date again. A changed
+date or cycle requires refreshing before recording the payment.
+
+This is a manual record of a payment already made to the provider. SubTrack does not charge a card
+or transfer money. Demo payment history stays in memory and is cleared when leaving demo mode.
+
+After running the update, record a payment and check that one history row appears and the next date
+advances. Reload to confirm both persist. Sign in with another account and confirm that the first
+account's history is absent. For optional database regression checks, run
+`supabase/tests/subscription_payments.sql` as the project administrator in SQL Editor. It needs at
+least one registered account, creates temporary test subscriptions inside a transaction, and rolls
+back every test record when successful; if a check fails, run `ROLLBACK;` before retrying.
+
 ### Import earlier payments
 
 After the first successful cloud load, the app checks for older payments stored under the current
@@ -179,6 +215,7 @@ npm run build
 
 Tests cover account requests, recovery and expired links, session restoration and rotation,
 sign-out races, account separation, database serialization and CRUD, pagination, delayed or failed
-writes, stale loads, interrupted imports, empty startup, and demo isolation. API responses are
+writes, stale loads, interrupted imports, empty startup, payment-date calculations, payment history,
+atomic payment requests, and demo isolation. API responses are
 mocked; tests do not create accounts, send emails, or change the live database. Verify the actual
 RLS policies with two registered accounts using the live checklist above.

@@ -9,6 +9,8 @@ type SubscriptionsPageProps = {
   onExploreDemo?: () => void
   onAdd: () => void
   onSelect: (subscription: Subscription) => void
+  onMarkPaid?: (subscription: Subscription) => void
+  busy?: boolean
 }
 
 export function SubscriptionsPage(props: SubscriptionsPageProps) {

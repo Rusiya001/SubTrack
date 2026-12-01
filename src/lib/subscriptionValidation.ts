@@ -4,7 +4,7 @@ import { dateKey, parseDate } from '../utils/date'
 
 export const isUuid = (value: string) => /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i.test(value)
 
-function isDate(value: unknown): value is string {
+export function isDate(value: unknown): value is string {
   return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
     && Number.isFinite(parseDate(value).getTime()) && dateKey(parseDate(value)) === value
 }

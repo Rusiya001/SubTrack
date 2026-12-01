@@ -20,13 +20,19 @@ export function HelpDialog({ onClose }: HelpDialogProps) {
           Usage reminders are based on when you last marked a subscription as used.
           “I’m still using it” resets that reminder. Pausing excludes a payment from dashboard totals.
         </p>
+        <h3>Keep track of paid bills</h3>
+        <p>
+          After paying a provider, choose <b>Mark as paid</b> under its next payment date.
+          Confirm the bill to save a payment record and move the due date forward by one month or year.
+          Open a subscription and choose <b>View payment history</b> to see earlier payments.
+        </p>
         <h3>Your space, wherever you sign in</h3>
         <p>
           Your payments are saved to your account. Refresh the workspace to see changes made on another device.
           Demo changes are temporary and kept separate. If you have earlier payments stored in this browser,
           use the import prompt to bring them into your account.
           SubTrack doesn’t connect to your bank, collect
-          money, or cancel subscriptions. Update the next payment date after paying a bill.
+          money, or cancel subscriptions.
         </p>
       </div>
     </Modal>

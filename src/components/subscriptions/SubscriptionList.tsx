@@ -14,6 +14,8 @@ type SubscriptionListProps = {
   storageWarning: boolean
   onAdd: () => void
   onSelect: (subscription: Subscription) => void
+  onMarkPaid?: (subscription: Subscription) => void
+  busy?: boolean
   isDemo?: boolean
   cloudBacked?: boolean
   onExploreDemo?: () => void
@@ -26,6 +28,8 @@ export function SubscriptionList({
   storageWarning,
   onAdd,
   onSelect,
+  onMarkPaid,
+  busy,
   isDemo = false,
   cloudBacked = false,
   onExploreDemo,
@@ -77,7 +81,7 @@ export function SubscriptionList({
             </thead>
             <tbody>
               {shown.map(item => (
-                <SubscriptionRow key={item.id} item={item} showShares={showShares} onSelect={onSelect} />
+                <SubscriptionRow key={item.id} item={item} showShares={showShares} onSelect={onSelect} onMarkPaid={onMarkPaid} busy={busy} />
               ))}
             </tbody>
           </table>}

@@ -4,6 +4,8 @@ import type { Category, Subscription } from '../../types/subscription'
 import { categories } from '../../data/categories'
 import { dateKey, offsetDate, parseDate, today } from '../../utils/date'
 import { Modal } from '../ui/Modal'
+import type { PaymentHistoryLoader } from '../../types/payment'
+import { PaymentHistoryPanel } from './PaymentHistory'
 
 type SubscriptionFormProps = {
   subscription?: Subscription
@@ -11,13 +13,15 @@ type SubscriptionFormProps = {
   onDelete: (id: string) => void | Promise<void>
   onClose: () => void
   pending?: boolean
+  onLoadHistory?: PaymentHistoryLoader
 }
 
-export function SubscriptionForm({ subscription, onSave, onDelete, onClose, pending = false }: SubscriptionFormProps) {
+export function SubscriptionForm({ subscription, onSave, onDelete, onClose, pending = false, onLoadHistory }: SubscriptionFormProps) {
   const [deleting, setDeleting] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [subscriptionId] = useState(() => subscription?.id ?? crypto.randomUUID())
+  const [showHistory, setShowHistory] = useState(false)
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -84,6 +88,14 @@ export function SubscriptionForm({ subscription, onSave, onDelete, onClose, pend
           ? 'Keep the details up to date. Your future self will thank you.'
           : 'Add a recurring payment. We’ll keep it in view.'}
       </p>
+      {subscription && onLoadHistory && (
+        <div className="subscription-history-panel">
+          <button className="text-button history-toggle" type="button" aria-expanded={showHistory} disabled={busy} onClick={() => setShowHistory(previous => !previous)}>
+            {showHistory ? 'Hide payment history' : 'View payment history'}
+          </button>
+          {showHistory && <PaymentHistoryPanel subscriptionId={subscription.id} load={onLoadHistory} />}
+        </div>
+      )}
       <form onSubmit={handleSubmit} className="subscription-form" aria-busy={busy}>
         {error && <p className="form-error" role="alert">{error}</p>}
         <fieldset className="subscription-fields" disabled={busy || pending}>

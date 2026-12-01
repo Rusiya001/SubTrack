@@ -16,6 +16,7 @@ type OverviewPageProps = {
   onExploreDemo?: () => void
   onAdd: () => void
   onSelect: (subscription: Subscription) => void
+  onMarkPaid?: (subscription: Subscription) => void
   onMarkUsed: (subscription: Subscription) => void
   onCalendar: () => void
 }
@@ -31,6 +32,7 @@ export function OverviewPage({
   onExploreDemo,
   onAdd,
   onSelect,
+  onMarkPaid,
   onMarkUsed,
   onCalendar,
 }: OverviewPageProps) {
@@ -48,6 +50,8 @@ export function OverviewPage({
           onExploreDemo={onExploreDemo}
           onAdd={onAdd}
           onSelect={onSelect}
+          onMarkPaid={onMarkPaid}
+          busy={busy}
         />
         <aside className="right-column">
           <UpcomingPayments upcoming={summary.upcoming} onSelect={onSelect} onCalendar={onCalendar} />

@@ -8,9 +8,11 @@ type SubscriptionRowProps = {
   item: Subscription
   showShares: boolean
   onSelect: (subscription: Subscription) => void
+  onMarkPaid?: (subscription: Subscription) => void
+  busy?: boolean
 }
 
-export function SubscriptionRow({ item, showShares, onSelect }: SubscriptionRowProps) {
+export function SubscriptionRow({ item, showShares, onSelect, onMarkPaid, busy }: SubscriptionRowProps) {
   const daysUntilPayment = daysBetween(item.nextDate)
   const dueClass = daysUntilPayment < 0 ? 'overdue' : daysUntilPayment <= 3 ? 'due-soon' : ''
   const dueLabel = daysUntilPayment < 0
@@ -42,6 +44,11 @@ export function SubscriptionRow({ item, showShares, onSelect }: SubscriptionRowP
       <td className="payment-cell">
         <span>{shortDate(item.nextDate)}</span>
         <small className={dueClass}>{dueLabel}</small>
+        {onMarkPaid && !item.paused && (
+          <button className="row-paid-button" type="button" aria-label={`Mark ${item.name} as paid`} onClick={() => onMarkPaid(item)} disabled={busy}>
+            <Icon name="check" size={12} />Mark as paid
+          </button>
+        )}
       </td>
       <td>
         {showShares

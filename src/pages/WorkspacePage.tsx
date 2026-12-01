@@ -23,6 +23,8 @@ import { SharedSubscriptionsPage } from './SharedSubscriptionsPage'
 import { CalendarPage } from './CalendarPage'
 import { WorkspaceStatus } from '../components/subscriptions/WorkspaceStatus'
 import { LocalImportBanner } from '../components/subscriptions/LocalImportBanner'
+import { PaymentDialog } from '../components/subscriptions/PaymentDialog'
+import { shortDate } from '../utils/date'
 
 type WorkspacePageProps = {
   userId?: string
@@ -41,6 +43,7 @@ export function WorkspacePage({
 }: WorkspacePageProps) {
   const [view, setView] = useState<View>('Overview')
   const [editor, setEditor] = useState<Subscription | 'new' | null>(null)
+  const [payment, setPayment] = useState<Subscription | null>(null)
   const [info, setInfo] = useState<InfoDialog | null>(null)
   const [toast, setToast] = useState('')
   const [demoName, setDemoName] = useState('friend')
@@ -57,6 +60,7 @@ export function WorkspacePage({
   function changeDemoMode(enabled: boolean) {
     if (!enabled && demoOnly) { onExitDemo?.(); return }
     setEditor(null)
+    setPayment(null)
     setInfo(null)
     setToast('')
     setActionError('')
@@ -87,6 +91,18 @@ export function WorkspacePage({
     await tracker.deleteSubscription(id)
     setEditor(null)
     setToast('Subscription removed from your tracker.')
+  }
+
+  function openPayment(subscription: Subscription) {
+    setEditor(null)
+    setInfo(null)
+    setPayment(subscription)
+  }
+
+  async function markPaid(subscription: Subscription) {
+    const saved = await tracker.markSubscriptionPaid(subscription)
+    setPayment(null)
+    setToast(`${subscription.name} payment recorded. Next due ${shortDate(saved.nextDate)}.`)
   }
 
   async function markUsed(subscription: Subscription) {
@@ -125,6 +141,8 @@ export function WorkspacePage({
       onExploreDemo: tracker.isDemo ? undefined : () => changeDemoMode(true),
       onAdd: addSubscription,
       onSelect: selectSubscription,
+      onMarkPaid: openPayment,
+      busy: tracker.saving,
     }
 
     switch (view) {
@@ -135,7 +153,6 @@ export function WorkspacePage({
             summary={summary}
             name={displayName}
             onMarkUsed={markUsed}
-            busy={tracker.saving}
             onCalendar={() => setView('Calendar')}
           />
         )
@@ -214,6 +231,17 @@ export function WorkspacePage({
           onClose={() => setEditor(null)}
           onSave={saveSubscription}
           onDelete={deleteSubscription}
+          pending={tracker.saving}
+          onLoadHistory={tracker.paymentHistory}
+        />
+      )}
+      {payment && (
+        <PaymentDialog
+          key={`${payment.id}:${payment.nextDate}`}
+          subscription={payment}
+          loadHistory={tracker.paymentHistory}
+          onConfirm={markPaid}
+          onClose={() => setPayment(null)}
           pending={tracker.saving}
         />
       )}
